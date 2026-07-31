@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>CSV to JSON Converter with Smart Column Mapping & Preview</title>
+  <meta name="description" content="Free, instant CSV to JSON converter with smart column mapping, automatic type detection, drag & drop, and live preview. No server, no upload — 100% private.">
+  <meta name="keywords" content="csv to json converter, json to csv converter, etsy listing seo, shopify profit calculator, amazon fba calculator, csv/json tools, developer tools, etsy sellers, csv to json converter with smart column mapping & preview">
+  <meta name="author" content="CSV/JSON tools">
+  <meta property="og:title" content="CSV to JSON Converter with Smart Column Mapping & Preview">
+  <meta property="og:description" content="Drag & drop CSV, auto type detection, smart column mapping. Instant JSON output. Free & private.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tools.example/csv-to-json-smart">
+  <link rel="canonical" href="https://tools.example/csv-to-json-smart">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f6f8fc;
+      color: #1e293b;
+      line-height: 1.5;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+      padding: 1.8rem 1.5rem 2rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #0f4c81, #2a7faa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.4rem;
+    }
+    .subhead {
+      color: #475569;
+      font-size: 1.1rem;
+      max-width: 700px;
+      margin-bottom: 1.8rem;
+      border-left: 4px solid #2a7faa;
+      padding-left: 1rem;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+    @media (max-width: 800px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 1.4rem 1.2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .drop-zone {
+      border: 2px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 1rem;
+    }
+    .drop-zone.drag-over {
+      background: #e6f0fa;
+      border-color: #2a7faa;
+    }
+    .drop-zone p {
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .drop-zone .small {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    .btn {
+      background: #0f4c81;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(15,76,129,0.2);
+    }
+    .btn:hover {
+      background: #1a5e96;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #94a3b8;
+      color: #1e293b;
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+    .file-input {
+      display: none;
+    }
+    .sample-btn {
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      background: none;
+      border: none;
+      color: #2a7faa;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .column-mapping {
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 0.8rem;
+      margin: 1rem 0 0.8rem;
+    }
+    .column-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .column-row input[type="text"] {
+      flex: 1;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 30px;
+      background: white;
+      font-size: 0.85rem;
+    }
+    .type-badge {
+      background: #e2e8f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #0f4c81;
+      min-width: 60px;
+      text-align: center;
+    }
+    .preview-box {
+      background: #0b1120;
+      color: #d1e5fa;
+      border-radius: 16px;
+      padding: 1rem;
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 0.75rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid #1e293b;
+    }
+    .output-actions {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .ad-placeholder {
+      background: #fafafa;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.85rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+    .resource-section {
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .resource-section a {
+      color: #0f4c81;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.9rem;
+      background: white;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #e2e8f0;
+    }
+    .resource-section span {
+      font-size: 0.85rem;
+      color: #334155;
+    }
+    .privacy-note {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 0.8rem;
+      text-align: center;
+    }
+    .json-output {
+      background: #0b1120;
+    }
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .footer-extra {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CSV → JSON Converter <span style="font-size:1.2rem; background: #e6f0fa; padding:0.1rem 0.8rem; border-radius:40px; font-size:0.9rem; vertical-align: middle;">smart mapping</span></h1>
+    <div class="subhead">
+      Drag & drop, automatic type detection, column mapping. Instant preview. No upload, 100% private.
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <!-- left: input & mapping -->
+    <div class="card">
+      <h2>📄 CSV input</h2>
+      <div id="dropZone" class="drop-zone">
+        <p><strong>Drop CSV here</strong> or click to browse</p>
+        <p class="small">.csv, tab-separated, or paste below</p>
+        <button class="btn-outline btn" id="browseBtn" style="margin-top:0.5rem;">📂 choose file</button>
+        <input type="file" id="fileInput" class="file-input" accept=".csv,text/csv">
+        <div><button class="sample-btn" id="loadSampleBtn">↺ load sample data</button></div>
+      </div>
+      <textarea id="csvTextArea" rows="5" placeholder="Paste CSV here ..." style="width:100%; border:1px solid #cbd5e1; border-radius:16px; padding:0.8rem; font-family: monospace; font-size:0.8rem; background: #fafcff;"></textarea>
+      <div style="display:flex; gap:0.5rem; margin-top:0.8rem;">
+        <button class="btn" id="convertBtn">⚡ Convert</button>
+        <button class="btn-outline btn" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="column-mapping" id="mappingArea" style="display: none;">
+        <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:0.5rem;">
+          <span style="font-weight:600; font-size:0.9rem;">🗺️ Column mapping & types</span>
+          <span class="badge">auto-detect</span>
+        </div>
+        <div id="mappingList"></div>
+      </div>
+    </div>
+
+    <!-- right: preview & output -->
+    <div class="card">
+      <h2>👁️ JSON preview</h2>
+      <div id="jsonPreview" class="preview-box">// JSON output will appear here</div>
+      <div class="output-actions">
+        <button class="btn" id="downloadBtn">⬇️ Download .json</button>
+        <button class="btn-outline btn" id="copyBtn">📋 Copy</button>
+      </div>
+      <div style="margin-top:0.8rem; font-size:0.8rem; color:#475569;">
+        <span>🔍 Detected rows: <span id="rowCount">0</span> · columns: <span id="colCount">0</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD PLACEHOLDER (visible) -->
+  <div class="ad-placeholder">
+    <span>📢 AD PLACEHOLDER — Sponsored: <strong>CSV/JSON tools for developers</strong> · <a href="#" style="color:#0f4c81;">Your product here</a></span>
+  </div>
+
+  <!-- RESOURCE / AFFILIATE SECTION -->
+  <div class="resource-section">
+    <span><strong>⚡ Recommended tools:</strong> Etsy listing SEO · Shopify profit calculator · Amazon FBA calculator</span>
+    <div style="display:flex; gap:0.8rem;">
+      <a href="#">📊 Etsy SEO</a>
+      <a href="#">💰 Shopify calc</a>
+      <a href="#">📦 FBA calculator</a>
+    </div>
+  </div>
+
+  <!-- PRIVACY NOTE + reportEvent -->
+  <div class="privacy-note">
+    🔒 Privacy: events may be counted anonymously for product improvement. No credentials, no tracking, no cookies.
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- reportEvent ----------
+    window.reportEvent = function(name, payload = {}) {
+      const endpoint = window.ORGANISM_METRICS_ENDPOINT;
+      if (!endpoint) return;
+      try {
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: name, ...payload, ts: Date.now() }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch (e) {}
+    };
+
+    // ---------- DOM refs ----------
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const csvTextArea = document.getElementById('csvTextArea');
+    const convertBtn = document.getElementById('convertBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const mappingArea = document.getElementById('mappingArea');
+    const mappingList = document.getElementById('mappingList');
+    const jsonPreview = document.getElementById('jsonPreview');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const loadSampleBtn = document.getElementById('loadSampleBtn');
+    const rowCountSpan = document.getElementById('rowCount');
+    const colCountSpan = document.getElementById('colCount');
+
+    // ---------- state ----------
+    let currentHeaders = [];
+    let currentRows = [];
+    let currentMappings = []; // {original, mapped, type}
+    let currentJSON = [];
+
+    // ---------- utils ----------
+    function parseCSV(text) {
+      // simple robust parser (handles quotes, commas, newlines)
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i+1] === '"') { cell += '"'; i++; }
+            else inQuotes = false;
+          } else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[i+1] === '\n') i++;
+            row.push(cell); cell = '';
+            if (row.length > 0 && row.some(c => c.trim() !== '')) rows.push(row);
+            row = [];
+          } else cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell); if (row.some(c => c.trim() !== '')) rows.push(row); }
+      return rows;
+    }
+
+    function detectType(value) {
+      if (value === null || value === undefined || value === '') return 'string';
+      const trimmed = value.trim();
+      if (trimmed === '') return 'string';
+      if (/^-?\d+$/.test(trimmed)) return 'number';
+      if (/^-?\d*\.\d+$/.test(trimmed)) return 'number';
+      if (/^(true|false)$/i.test(trimmed)) return 'boolean';
+      if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return 'date';
+      return 'string';
+    }
+
+    function convertValue(value, type) {
+      if (value === null || value === undefined) return null;
+      const trimmed = value.trim();
+      if (type === 'number') {
+        const num = Number(trimmed);
+        return isNaN(num) ? value : num;
+      }
+      if (type === 'boolean') {
+        if (/^true$/i.test(trimmed)) return true;
+        if (/^false$/i.test(trimmed)) return false;
+        return value;
+      }
+      if (type === 'date') {
+        const d = new Date(trimmed);
+        if (!isNaN(d)) return d.toISOString();
+        return value;
+      }
+      return value;
+    }
+
+    // ---------- render mapping ----------
+    function renderMapping() {
+      if (!currentHeaders.length) {
+        mappingArea.style.display = 'none';
+        return;
+      }
+      mappingArea.style.display = 'block';
+      mappingList.innerHTML = '';
+      currentMappings = currentHeaders.map((h, idx) => {
+        const mappedName = h.trim() || `col_${idx+1}`;
+        // infer type from first non-empty row
+        let sample = '';
+        for (let r of currentRows) {
+          if (r[idx] !== undefined && r[idx].trim() !== '') { sample = r[idx]; break; }
+        }
+        const type = detectType(sample);
+        return { original: h, mapped: mappedName, type };
+      });
+
+      currentMappings.forEach((m, i) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'column-row';
+        rowDiv.innerHTML = `
+          <span style="font-size:0.8rem; color:#475569; min-width:20px;">${i+1}.</span>
+          <input type="text" value="${m.mapped.replace(/"/g, '&quot;')}" data-idx="${i}" class="mapped-input" placeholder="column name">
+          <select data-idx="${i}" class="type-select">
+            <option value="string" ${m.type==='string'?'selected':''}>string</option>
+            <option value="number" ${m.type==='number'?'selected':''}>number</option>
+            <option value="boolean" ${m.type==='boolean'?'selected':''}>boolean</option>
+            <option value="date" ${m.type==='date'?'selected':''}>date</option>
+          </select>
+        `;
+        mappingList.appendChild(rowDiv);
+      });
+
+      // attach listeners
+      document.querySelectorAll('.mapped-input').forEach(inp => {
+        inp.addEventListener('input', function() {
+          const idx = this.dataset.idx;
+          currentMappings[idx].mapped = this.value.trim() || `col_${Number(idx)+1}`;
+        });
+      });
+      document.querySelectorAll('.type-select').forEach(sel => {
+        sel.addEventListener('change', function() {
+          const idx = this.dataset.idx;
+          currentMappings[idx].type = this.value;
+        });
+      });
+    }
+
+    // ---------- convert & preview ----------
+    function convertToJSON() {
+      const text = csvTextArea.value.trim();
+      if (!text) {
+        jsonPreview.textContent = '// paste or drop CSV first';
+        rowCountSpan.textContent = '0';
+        colCountSpan.textContent = '0';
+        mappingArea.style.display = 'none';
+        return;
+      }
+      const rows = parseCSV(text);
+      if (rows.length < 1) {
+        jsonPreview.textContent = '// no data parsed';
+        return;
+      }
+      // assume first row headers
+      currentHeaders = rows[0].map(h => h.trim());
+      currentRows = rows.slice(1);
+      renderMapping();
+
+      // build JSON based on currentMappings
+      buildJSON();
+      rowCountSpan.textContent = currentRows.length;
+      colCountSpan.textContent = currentHeaders.length;
+      reportEvent('csv_to_json_convert', { rows: currentRows.length, cols: currentHeaders.length });
+    }
+
+    function buildJSON() {
+      if (!currentMappings.length) return;
+      const result = currentRows.map(row => {
+        const obj = {};
+        currentMappings.forEach((m, idx) => {
+          const raw = row[idx] !== undefined ? row[idx] : '';
+          let val = convertValue(raw, m.type);
+          obj[m.mapped] = val;
+        });
+        return obj;
+      });
+      currentJSON = result;
+      jsonPreview.textContent = JSON.stringify(result, null, 2);
+    }
+
+    // ---------- events ----------
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        csvTextArea.value = e.target.result;
+        convertToJSON();
+      };
+      reader.readAsText(file);
+    }
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+    browseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+
+    convertBtn.addEventListener('click', () => {
+      convertToJSON();
+      reportEvent('convert_click');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      csvTextArea.value = '';
+      currentHeaders = []; currentRows = []; currentMappings = []; currentJSON = [];
+      jsonPreview.textContent = '// JSON output will appear here';
+      mappingArea.style.display = 'none';
+      rowCountSpan.textContent = '0';
+      colCountSpan.textContent = '0';
+    });
+
+    loadSampleBtn.addEventListener('click', () => {
+      const sample = `name,age,active,joined,price\nAlice,32,true,2023-05-01,19.99\nBob,45,false,2021-11-12,5.50\nCarol,27,true,2024-01-20,0.99`;
+      csvTextArea.value = sample;
+      convertToJSON();
+      reportEvent('load_sample');
+    });
+
+    // copy & download
+    copyBtn.addEventListener('click', async () => {
+      const text = jsonPreview.textContent;
+      if (!text || text.startsWith('//')) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = '✅ copied';
+        setTimeout(() => copyBtn.textContent = '📋 Copy', 1500);
+      } catch (e) {
+        alert('Copy failed, select manually');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!currentJSON.length) return;
+      const blob = new Blob([JSON.stringify(currentJSON, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'converted.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      reportEvent('download_json');
+    });
+
+    // re-render on mapping change (debounce)
+    document.addEventListener('input', (e) => {
+      if (e.target.classList.contains('mapped-input') || e.target.classList.contains('type-select')) {
+        // rebuild JSON after small delay
+        clearTimeout(window._rebuildTimer);
+        window._rebuildTimer = setTimeout(() => {
+          if (currentMappings.length) buildJSON();
+        }, 200);
+      }
+    });
+
+    // initial sample? show placeholder
+    // prefill with sample for demonstration? optional: load sample on first visit? we do not auto-load, but show hint.
+    // set default sample for better UX? we'll leave empty but user can click sample.
+    // For SEO demonstration, we could prefill sample but not necessary.
+    // Let's prefill sample to show tool works immediately.
+    window.addEventListener('DOMContentLoaded', () => {
+      // prefill with sample so preview is not empty
+      const sample = `product,price,stock,available\nWireless Mouse,29.99,150,true\nUSB-C Hub,59.50,80,false\nLaptop Stand,45.00,0,true`;
+      csvTextArea.value = sample;
+      convertToJSON();
+      reportEvent('page_view', { tool: 'csv-to-json-smart' });
+    });
+
+  })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
